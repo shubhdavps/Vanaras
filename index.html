@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Vault</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .header {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .header h1 {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    .upload-box {
+      background: white;
+      padding: 25px;
+      border-radius: 20px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      margin-bottom: 30px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 12px 20px;
+      background: black;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .card img,
+    .card video {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+    }
+
+    .card-content {
+      padding: 15px;
+    }
+
+    .card-content h3 {
+      margin-bottom: 10px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+    }
+
+    .actions a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: black;
+      color: white;
+      padding: 10px;
+      border-radius: 10px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 30px;
+      color: gray;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <div class="header">
+      <h1>📸 Media Vault</h1>
+      <p>Upload photos & videos and let anyone download them.</p>
+    </div>
+
+    <div class="upload-box">
+      <h2>Upload Media</h2>
+
+      <input type="text" id="title" placeholder="Enter title" />
+
+      <textarea id="description" rows="4" placeholder="Enter description"></textarea>
+
+      <input type="file" id="fileInput" multiple accept="image/*,video/*" />
+
+      <button onclick="uploadFiles()">Upload Files</button>
+    </div>
+
+    <div class="gallery" id="gallery"></div>
+
+    <div class="footer">
+      Built with HTML, CSS & JavaScript
+    </div>
+
+  </div>
+
+  <script>
+    function uploadFiles() {
+      const files = document.getElementById('fileInput').files;
+      const title = document.getElementById('title').value;
+      const description = document.getElementById('description').value;
+      const gallery = document.getElementById('gallery');
+
+      if (files.length === 0) {
+        alert('Please select files');
+        return;
+      }
+
+      for (let file of files) {
+        const fileURL = URL.createObjectURL(file);
+
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        let mediaElement = '';
+
+        if (file.type.startsWith('image')) {
+          mediaElement = `<img src="${fileURL}" alt="media">`;
+        } else if (file.type.startsWith('video')) {
+          mediaElement = `
+            <video controls>
+              <source src="${fileURL}" type="${file.type}">
+            </video>
+          `;
+        }
+
+        card.innerHTML = `
+          ${mediaElement}
+
+          <div class="card-content">
+            <h3>${title || file.name}</h3>
+            <p>${description}</p>
+
+            <div class="actions">
+              <a href="${fileURL}" download="${file.name}">Download</a>
+              <a href="${fileURL}" target="_blank">Open</a>
+            </div>
+          </div>
+        `;
+
+        gallery.prepend(card);
+      }
+
+      document.getElementById('title').value = '';
+      document.getElementById('description').value = '';
+      document.getElementById('fileInput').value = '';
+    }
+  </script>
+
+</body>
+</html>
